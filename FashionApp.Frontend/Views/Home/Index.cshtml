@@ -1,0 +1,165 @@
+@{
+    ViewData["Title"] = "Trang Chủ";
+    var newArrivals = ViewBag.NewArrivals as List<FashionApp.Frontend.DTOs.Admin.ProductDto> ?? new List<FashionApp.Frontend.DTOs.Admin.ProductDto>();
+    var bestSellers = ViewBag.BestSellers as List<FashionApp.Frontend.DTOs.Admin.ProductDto> ?? new List<FashionApp.Frontend.DTOs.Admin.ProductDto>();
+    var backendUrl = ViewBag.BackendUrl as string;
+}
+
+<style>
+    html {
+        scroll-behavior: smooth;
+    }
+</style>
+
+<!-- Hero Banner with Search Overlay -->
+<section class="relative h-[80vh] w-full bg-gray-200 overflow-hidden">
+    <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=2070&auto=format&fit=crop" alt="Fashion Banner" class="absolute inset-0 w-full h-full object-cover" />
+    <div class="absolute inset-0 bg-black/20"></div>
+
+    <!-- Center Content -->
+    <div class="absolute inset-0 flex flex-col items-center justify-center px-4">
+        <h1 class="text-4xl md:text-6xl font-serif text-white text-center mb-4 drop-shadow-md tracking-wider">
+            Chạm Đông
+        </h1>
+        <p class="text-white text-sm md:text-base mb-8 max-w-lg text-center drop-shadow-sm font-light uppercase tracking-widest">
+            Chạm tay vào sự mềm mại mùa đông
+        </p>
+
+        <!-- Search Bar Overlay -->
+        <form action="/Product/Search" method="GET" class="w-full max-w-2xl bg-white rounded flex items-center overflow-hidden shadow-2xl">
+            <input type="text" name="q" placeholder="Bạn muốn tìm sản phẩm gì?" class="flex-grow px-6 py-4 outline-none text-gray-700 placeholder-gray-400" />
+            <button type="submit" class="bg-gray-800 hover:bg-brand text-white px-8 py-4 font-medium transition-colors duration-200 whitespace-nowrap">
+                Tìm kiếm ngay
+            </button>
+        </form>
+    </div>
+</section>
+
+<!-- Section: Sản Phẩm Mới -->
+<section id="new-arrivals" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-24 mb-16">
+    <div class="text-center mb-12">
+        <h2 class="text-3xl font-serif text-brand relative inline-block">
+            Sản Phẩm Mới
+            <span class="absolute -bottom-4 left-1/2 transform -translate-x-1/2 w-12 h-1 bg-brand"></span>
+        </h2>
+    </div>
+
+    <!-- Swiper Container -->
+    <div class="swiper new-arrivals-swiper pb-12">
+        <div class="swiper-wrapper">
+            @foreach (var p in newArrivals)
+            {
+                var primaryImg = p.Images.FirstOrDefault(i => i.IsPrimary) ?? p.Images.FirstOrDefault();
+                var imgUrl = primaryImg?.ImageUrl ?? "";
+                if (!string.IsNullOrEmpty(imgUrl) && !imgUrl.StartsWith("http")) {
+                    imgUrl = backendUrl + "/" + imgUrl.TrimStart('/');
+                }
+                var isNew = (DateTime.UtcNow - p.CreatedAt).TotalDays <= 7;
+
+                <div class="swiper-slide list-none">
+                    <a href="/Product/Detail/@p.Id" class="group block cursor-pointer">
+                        <div class="relative overflow-hidden bg-gray-100 aspect-[3/4] mb-4">
+                            <img src="@(string.IsNullOrEmpty(imgUrl) ? "https://placehold.co/400x600?text=No+Image" : imgUrl)" alt="@p.Name" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                            
+                            @if (isNew)
+                            {
+                                <span class="absolute top-2 left-2 bg-brand text-white text-[10px] font-bold px-2 py-1 z-10 tracking-widest uppercase">New</span>
+                            }
+
+                            <!-- Hover Overlay Actions -->
+                            <div class="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center space-x-4">
+                                <button class="bg-white text-brand p-3 rounded-full hover:bg-brand hover:text-white transition-colors drop-shadow-md">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                </button>
+                                <button class="bg-white text-brand p-3 rounded-full hover:bg-brand hover:text-white transition-colors drop-shadow-md">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <h3 class="text-sm font-medium text-gray-900 group-hover:text-accent transition-colors truncate">@p.Name</h3>
+                        <p class="text-xs text-gray-400 mt-1 mb-2">ID: @p.Id</p>
+                        <p class="text-sm font-bold text-gray-900">@p.BasePrice.ToString("N0")₫</p>
+                    </a>
+                </div>
+            }
+        </div>
+        <!-- Pagination & Navigation -->
+        <div class="swiper-button-prev"></div>
+        <div class="swiper-button-next"></div>
+    </div>
+</section>
+
+<!-- Banner Mỏng Nối Chuyển -->
+<section class="w-full mb-16 relative">
+     <div class="w-full aspect-[21/9] md:aspect-[31/9] bg-brand overflow-hidden relative">
+         <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?q=80&w=2000&auto=format&fit=crop" class="w-full h-full object-cover opacity-60" />
+         <div class="absolute inset-0 flex items-center justify-center">
+             <div class="text-center">
+                 <h2 class="text-3xl font-serif text-white mb-4">Elegance's Collection</h2>
+                 <a href="/Product" class="inline-block border border-white text-white px-8 py-3 uppercase text-xs tracking-widest hover:bg-white hover:text-brand transition-colors duration-300">Khám Phá</a>
+             </div>
+         </div>
+     </div>
+</section>
+
+<!-- Section: Sản Phẩm Bán Chạy -->
+<section id="best-sellers" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 mb-24">
+    <div class="text-center mb-12">
+        <h2 class="text-3xl font-serif text-brand relative inline-block">
+            Sản Phẩm Bán Chạy
+            <span class="absolute -bottom-4 left-1/2 transform -translate-x-1/2 w-12 h-1 bg-brand"></span>
+        </h2>
+    </div>
+
+    <!-- Swiper Container -->
+    <div class="swiper bestsellers-swiper pb-12">
+        <div class="swiper-wrapper">
+            @foreach (var p in bestSellers)
+            {
+                var primaryImg = p.Images.FirstOrDefault(i => i.IsPrimary) ?? p.Images.FirstOrDefault();
+                var imgUrl = primaryImg?.ImageUrl ?? "";
+                if (!string.IsNullOrEmpty(imgUrl) && !imgUrl.StartsWith("http")) {
+                    imgUrl = backendUrl + "/" + imgUrl.TrimStart('/');
+                }
+
+                <div class="swiper-slide list-none">
+                    <a href="/Product/Detail/@p.Id" class="group block cursor-pointer">
+                        <div class="relative overflow-hidden bg-gray-100 aspect-[3/4] mb-4">
+                            <img src="@(string.IsNullOrEmpty(imgUrl) ? "https://placehold.co/400x600?text=No+Image" : imgUrl)" alt="@p.Name" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                            
+                            <!-- Hot Badge -->
+                            <span class="absolute top-2 right-2 bg-accent text-white text-[10px] font-bold px-2 py-1 z-10 tracking-widest uppercase">Hot</span>
+                        </div>
+                        <h3 class="text-sm font-medium text-gray-900 group-hover:text-accent transition-colors truncate">@p.Name</h3>
+                        <p class="text-xs text-gray-400 mt-1 mb-2">Lượt bán: @p.SalesCount</p>
+                        <p class="text-sm font-bold text-gray-900">@p.BasePrice.ToString("N0")₫</p>
+                    </a>
+                </div>
+            }
+        </div>
+        <div class="swiper-button-prev"></div>
+        <div class="swiper-button-next"></div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const commonOptions = {
+                slidesPerView: 2,
+                spaceBetween: 16,
+                navigation: {
+                    nextEl: '.swiper-button-next',
+                    prevEl: '.swiper-button-prev',
+                },
+                breakpoints: {
+                    640: { slidesPerView: 3, spaceBetween: 24 },
+                    1024: { slidesPerView: 4, spaceBetween: 32 }
+                }
+            };
+            
+            new Swiper('.new-arrivals-swiper', commonOptions);
+            new Swiper('.bestsellers-swiper', commonOptions);
+        });
+    </script>
+}

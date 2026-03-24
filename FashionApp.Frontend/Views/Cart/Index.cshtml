@@ -1,0 +1,108 @@
+@model List<FashionApp.Frontend.Models.CartItem>
+@{
+    ViewData["Title"] = "Giỏ Hàng";
+    var backendUrl = ViewBag.BackendUrl as string ?? "http://localhost:5117";
+}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12" x-data="cartData()">
+    
+    <script>
+        function cartData() {
+            return {
+                items: @Html.Raw(Json.Serialize(Model.Select(i => new {
+                    id = i.ProductId,
+                    variantId = i.VariantId,
+                    name = i.Name,
+                    size = i.Size,
+                    color = i.Color,
+                    price = i.Price,
+                    qty = i.Quantity,
+                    img = i.ImageUrl.StartsWith("http") ? i.ImageUrl : backendUrl + "/" + i.ImageUrl.TrimStart('/')
+                }))),
+                get total() { 
+                    return this.items.reduce((sum, item) => sum + (item.price * item.qty), 0); 
+                }
+            };
+        }
+    </script>
+    
+    <h1 class="text-3xl font-serif font-bold text-gray-900 mb-8 uppercase tracking-widest border-b border-gray-100 pb-4">Giỏ hàng của bạn</h1>
+
+    <div class="flex flex-col lg:flex-row gap-12 items-start">
+        <!-- Cart Items -->
+        <div class="lg:w-2/3 w-full">
+            <template x-for="item in items" :key="item.variantId">
+                <div class="flex items-start py-6 border-b border-gray-100">
+                    <div class="w-28 h-36 flex-shrink-0 bg-gray-100 overflow-hidden border border-gray-200">
+                        <img :src="item.img" class="w-full h-full object-cover">
+                    </div>
+                    <div class="ml-6 flex-1 flex flex-col h-full justify-between">
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <h3 class="text-base font-bold text-gray-900" x-text="item.name"></h3>
+                                <p class="text-base font-bold text-accent" x-text="Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(item.price)"></p>
+                            </div>
+                            <p class="text-sm text-gray-500">Màu: <span x-text="item.color" class="font-medium text-gray-700"></span> | Size: <span x-text="item.size" class="font-medium text-gray-700"></span></p>
+                        </div>
+                        
+                        <div class="flex items-end justify-between mt-4">
+                            <div class="inline-flex items-center border border-gray-300">
+                                <form action="/Cart/UpdateQuantity" method="POST" class="flex items-center">
+                                    <input type="hidden" name="variantId" :value="item.variantId" />
+                                    <button type="submit" name="quantity" :value="item.qty - 1" x-on:click="if(item.qty > 1) item.qty--" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:bg-gray-100 transition-colors focus:outline-none">-</button>
+                                    <input type="text" x-model="item.qty" class="w-12 text-center text-sm font-medium text-gray-900 border-none focus:outline-none focus:ring-0" readonly>
+                                    <button type="submit" name="quantity" :value="item.qty + 1" x-on:click="item.qty++" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:bg-gray-100 transition-colors focus:outline-none">+</button>
+                                </form>
+                            </div>
+                            
+                            <form action="/Cart/Remove" method="POST">
+                                <input type="hidden" name="variantId" :value="item.variantId" />
+                                <button type="submit" class="text-sm font-medium text-gray-400 hover:text-accent transition-colors underline decoration-solid decoration-gray-300 underline-offset-4">Xoá</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </template>
+            
+            <div x-show="items.length === 0" class="py-16 text-center text-gray-500 bg-gray-50 border border-dashed border-gray-200">
+                <svg class="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                </svg>
+                <p class="text-lg">Giỏ hàng của bạn đang trống.</p>
+                <div class="mt-6">
+                    <a href="/" class="inline-flex items-center px-6 py-3 border border-transparent text-sm font-medium rounded-none shadow-sm text-white bg-brand hover:bg-gray-800 transition-colors">
+                        Tiếp tục mua sắm
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="lg:w-1/3 w-full sticky top-28" x-show="items.length > 0">
+            <div class="bg-gray-50 p-8 border border-gray-100">
+                <h2 class="text-lg font-bold text-gray-900 mb-6 uppercase tracking-wider">Tóm tắt đơn hàng</h2>
+                
+                <div class="flex justify-between text-sm text-gray-600 mb-4">
+                    <p>Tạm tính (<span x-text="items.length"></span> SP)</p>
+                    <p class="font-medium text-gray-900" x-text="Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(total)"></p>
+                </div>
+                <div class="flex justify-between text-sm text-gray-600 mb-4 pb-6 border-b border-gray-200">
+                    <p>Khuyến mãi</p>
+                    <p class="text-green-600">-0₫</p>
+                </div>
+                
+                <div class="flex justify-between items-center mb-8">
+                    <p class="text-base font-bold text-gray-900 uppercase">Tổng cộng</p>
+                    <div class="text-right">
+                        <p class="text-2xl font-bold text-accent" x-text="Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(total)"></p>
+                        <p class="text-xs text-gray-500 font-normal mt-1">(Đã bao gồm VAT)</p>
+                    </div>
+                </div>
+                
+                <a href="/Checkout/Index" class="block w-full bg-brand text-white text-center py-4 font-bold uppercase tracking-widest text-sm hover:bg-gray-800 transition-colors shadow-sm">
+                    Tiến hành thanh toán
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

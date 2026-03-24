@@ -1,0 +1,159 @@
+@model List<FashionApp.Frontend.DTOs.Admin.OrderDto>
+@{
+    ViewData["Title"] = "Tổng Quan";
+    var stats = ViewBag.Stats as FashionApp.Frontend.DTOs.Admin.DashboardStatsDto;
+}
+
+            <!-- Stats Dashboard -->
+            <div class="mb-8">
+                <!-- Highlight Card: Total Revenue (Full Width Upper Section) -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm hover:shadow-md transition-all mb-6 bg-gradient-to-br from-white to-emerald-50/30 overflow-hidden relative">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between relative z-10">
+                        <div>
+                            <p class="text-sm font-bold text-emerald-600 uppercase tracking-widest mb-2 flex items-center">
+                                <span class="w-2 h-2 bg-emerald-500 rounded-full mr-2"></span>
+                                Tổng Doanh Thu Hệ Thống
+                            </p>
+                            <h3 class="text-4xl sm:text-5xl font-black text-slate-900 tracking-tight flex items-baseline">
+                                @((stats?.TotalRevenue ?? 0).ToString("N0"))
+                                <span class="text-2xl font-serif ml-2 text-slate-500">₫</span>
+                            </h3>
+                        </div>
+                        <div class="mt-6 sm:mt-0">
+                            <div class="w-16 h-16 bg-emerald-500 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-emerald-200 transition-transform duration-300">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Secondary Stats Grid (3 columns) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Card 2: New Orders -->
+                    <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Đơn Hàng Mới</p>
+                                <h3 class="text-3xl font-extrabold text-slate-900 tracking-tight">@(stats?.TotalOrders ?? 0)</h3>
+                            </div>
+                            <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Card 3: Customers -->
+                    <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Khách Hàng</p>
+                                <h3 class="text-3xl font-extrabold text-slate-900 tracking-tight">@(stats?.TotalCustomers ?? 0)</h3>
+                            </div>
+                            <div class="w-12 h-12 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-600">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5V4H2v16h5m10 0v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4m10 0H7"></path></svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Products -->
+                    <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition-shadow border-l-4 border-l-brand">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-brand uppercase tracking-wider mb-1">Sản Phẩm</p>
+                                <h3 class="text-3xl font-extrabold text-slate-900 tracking-tight">@(stats?.TotalProducts ?? 0)</h3>
+                            </div>
+                            <div class="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center text-brand">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Orders Table -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden mb-8">
+                <div class="px-7 py-5 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
+                    <h2 class="text-lg font-bold text-slate-800">Đơn Hàng Gần Đây</h2>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200">
+                                <th class="px-7 py-4 font-bold text-xs uppercase text-slate-500 tracking-wider">Mã ĐH</th>
+                                <th class="px-7 py-4 font-bold text-xs uppercase text-slate-500 tracking-wider">Khách Hàng</th>
+                                <th class="px-7 py-4 font-bold text-xs uppercase text-slate-500 tracking-wider">Ngày Đặt</th>
+                                <th class="px-7 py-4 font-bold text-xs uppercase text-slate-500 tracking-wider">Tổng Tiền</th>
+                                <th class="px-7 py-4 font-bold text-xs uppercase text-slate-500 tracking-wider">Trạng Thái</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-sm">
+                            @if (Model != null && Model.Any())
+                            {
+                                foreach (var order in Model.Take(10))
+                                {
+                                    <tr class="hover:bg-slate-50/80 transition-colors">
+                                        <td class="px-7 py-4 font-bold text-slate-900">#ORD-@order.Id.ToString("D3")</td>
+                                        <td class="px-7 py-4 font-medium text-slate-600">
+                                            @(!string.IsNullOrEmpty(order.ShippingPhone) ? order.ShippingPhone : $"User ID {order.UserId}")
+                                        </td>
+                                        <td class="px-7 py-4 text-slate-500">@order.CreatedAt.ToString("dd/MM/yyyy, HH:mm")</td>
+                                        <td class="px-7 py-4 font-bold text-slate-900">@order.TotalPrice.ToString("N0") ₫</td>
+                                        <td class="px-7 py-4">
+                                            @{
+                                                var statusClass = order.Status.ToLower() switch {
+                                                    "pending" => "bg-amber-100 text-amber-700 border-amber-200",
+                                                    "shipping" => "bg-blue-100 text-blue-700 border-blue-200",
+                                                    "delivered" => "bg-emerald-100 text-emerald-700 border-emerald-200",
+                                                    "cancelled" => "bg-red-100 text-red-700 border-red-200",
+                                                    _ => "bg-slate-100 text-slate-700 border-slate-200"
+                                                };
+                                                var statusText = order.Status.ToLower() switch {
+                                                    "pending" => "Chờ duyệt",
+                                                    "shipping" => "Đang giao",
+                                                    "delivered" => "Thành công",
+                                                    "cancelled" => "Đã hủy",
+                                                    _ => order.Status
+                                                };
+                                            }
+                                            <span class="inline-flex items-center px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest border @statusClass">
+                                                @statusText
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5" class="px-7 py-8 text-center text-slate-500 font-medium">Chưa có đơn hàng nào</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+@section Scripts {
+    <script>
+        async function updateOrderStatus(orderId, newStatus) {
+            if (!confirm(`Bạn có chắc muốn đổi Order #${orderId} sang trạng thái: ${newStatus}?`)) {
+                window.location.reload(); // reset select element
+                return;
+            }
+            try {
+                const response = await fetch(`/Admin/Dashboard/UpdateOrderStatus?id=${orderId}&status=${newStatus}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const result = await response.json();
+                if (result.success) {
+                    window.location.reload(); // Refresh data and stats
+                } else {
+                    alert('Lỗi cập nhật. Phiên bản Auth Token có thể đã hết hạn hoặc API từ chối.');
+                }
+            } catch (err) {
+                alert('Lỗi mạng. Không thể kết nối tới server.');
+            }
+        }
+    </script>
+}

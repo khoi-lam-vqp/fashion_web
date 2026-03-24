@@ -1,0 +1,15 @@
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=localhost,1433;Database=fashion_db;User Id=sa;Password=Fashion@Passw0rd;Encrypt=False;TrustServerCertificate=True"
+  },
+  "VNPay": {
+    "TmnCode": "CGXZLS0Z",
+    "HashSecret": "XNBCJFAKAZQSGTARRLGCHVZWCIOIGSHN",
+    "BaseUrl": "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html",
+    "Version": "2.1.0",
+    "Command": "pay",
+    "CurrCode": "VND",
+    "Locale": "vn",
+    "ReturnUrl": "https://clarinda-pseudotripteral-evolutionarily.ngrok-free.dev/Payment/Callback"
+  }
+}

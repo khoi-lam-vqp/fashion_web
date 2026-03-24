@@ -1,0 +1,23 @@
+@model FashionApp.Frontend.DTOs.Admin.ProductDto
+@{
+    var backendUrl = ViewBag.BackendUrl as string;
+    var primaryImg = Model.Images.FirstOrDefault(i => i.IsPrimary) ?? Model.Images.FirstOrDefault();
+    var imgUrl = primaryImg?.ImageUrl ?? "";
+    if (!string.IsNullOrEmpty(imgUrl) && !imgUrl.StartsWith("http")) {
+        imgUrl = backendUrl + "/" + imgUrl.TrimStart('/');
+    }
+}
+
+<div class="group relative flex flex-col">
+    <a href="/Product/Detail/@Model.Id" class="aspect-[3/4] w-full overflow-hidden rounded-xl bg-gray-100 group-hover:opacity-90 transition-opacity">
+        <img src="@(string.IsNullOrEmpty(imgUrl) ? "https://placehold.co/600x800?text=No+Image" : imgUrl)" 
+             alt="@Model.Name" 
+             class="h-full w-full object-cover object-center">
+    </a>
+    <div class="mt-4 flex flex-col flex-1">
+        <h3 class="text-sm font-bold text-gray-700 uppercase tracking-tight line-clamp-1">
+            <a href="/Product/Detail/@Model.Id">@Model.Name</a>
+        </h3>
+        <p class="mt-1 text-lg font-serif font-bold text-brand">@Model.BasePrice.ToString("N0")₫</p>
+    </div>
+</div>

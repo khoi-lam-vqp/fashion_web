@@ -1,0 +1,29 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Backend API",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/backend/FashionApp.csproj"
+    },
+    {
+      "name": "Frontend Web",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/FashionApp.Frontend/FashionApp.Frontend.csproj",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Run All (Backend + Frontend)",
+      "configurations": [
+        "Backend API",
+        "Frontend Web"
+      ]
+    }
+  ]
+}

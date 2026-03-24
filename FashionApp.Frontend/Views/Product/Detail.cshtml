@@ -1,0 +1,208 @@
+@model FashionApp.Frontend.DTOs.Admin.ProductDto
+@{
+    ViewData["Title"] = Model.Name;
+    var backendUrl = ViewBag.BackendUrl as string;
+    var allImages = Model.Images.OrderByDescending(i => i.IsPrimary).ToList();
+    var imageUrls = allImages.Select(i => {
+        var url = i.ImageUrl ?? "";
+        if (!string.IsNullOrEmpty(url) && !url.StartsWith("http")) {
+            return backendUrl + "/" + url.TrimStart('/');
+        }
+        return url;
+    }).ToList();
+    if (!imageUrls.Any()) {
+        imageUrls.Add("https://placehold.co/600x800?text=No+Image");
+    }
+
+    var colors = Model.Variants.Select(v => v.Color).Distinct().ToList();
+    var sizes = Model.Variants.Select(v => v.Size).Distinct().ToList();
+}
+
+<div class="bg-white" x-data='{ 
+    selectedColor: "@(colors.FirstOrDefault())", 
+    selectedSize: "@(sizes.FirstOrDefault())",
+    quantity: 1,
+    showSizeGuide: false,
+    variants: @Json.Serialize(Model.Variants),
+    images: @Html.Raw(Json.Serialize(imageUrls)),
+    mainImage: "@Html.Raw(imageUrls.FirstOrDefault())",
+    get selectedVariant() {
+        return this.variants.find(v => (v.color || v.Color) === this.selectedColor && (v.size || v.Size) === this.selectedSize);
+    },
+    get currentPrice() {
+        let v = this.selectedVariant;
+        return v ? @(Model.BasePrice) + (v.priceModifier || v.PriceModifier || 0) : @Model.BasePrice;
+    }
+}'>
+    <div class="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+        <div class="lg:grid lg:grid-cols-2 lg:gap-x-12">
+            <!-- Product Images Gallery -->
+            <div class="flex flex-col lg:flex-row gap-4 h-full">
+                <!-- Vertical Thumbnails (Left side) -->
+                <div class="order-2 lg:order-1 flex lg:flex-col gap-3 overflow-x-auto lg:overflow-y-auto w-full lg:w-24 shrink-0 no-scrollbar" style="max-height: 800px;">
+                    <template x-for="(img, index) in images" :key="index">
+                        <button type="button" @@click="mainImage = img" 
+                                class="w-20 h-24 lg:w-full lg:h-32 shrink-0 border-2 rounded-md overflow-hidden transition-all focus:outline-none"
+                                :class="mainImage === img ? 'border-brand shadow-md' : 'border-transparent hover:border-gray-200 opacity-70 hover:opacity-100'">
+                            <img :src="img" alt="Thumbnail" class="w-full h-full object-cover">
+                        </button>
+                    </template>
+                </div>
+
+                <!-- Main Image (Right side) -->
+                <div class="order-1 lg:order-2 flex-1 relative aspect-[3/4] overflow-hidden bg-gray-100 rounded-lg">
+                    <img :src="mainImage" 
+                         alt="@Model.Name" 
+                         class="absolute inset-0 w-full h-full object-cover transition-opacity duration-300">
+                </div>
+            </div>
+
+            <!-- Product Info -->
+            <div class="mt-10 px-4 sm:px-0 lg:mt-0">
+                <nav aria-label="Breadcrumb">
+                    <ol class="flex items-center space-x-2 text-sm text-gray-500">
+                        <li><a href="/" class="hover:text-brand transition-colors">Trang chủ</a></li>
+                        <li><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+                        <li><span class="text-gray-900">Chi tiết sản phẩm</span></li>
+                    </ol>
+                </nav>
+
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="mt-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded relative" role="alert">
+                        <span class="block sm:inline">@TempData["SuccessMessage"]</span>
+                    </div>
+                }
+
+                <h1 class="mt-4 text-3xl font-serif font-bold tracking-tight text-gray-900 uppercase">@Model.Name</h1>
+                
+                <div class="mt-3 flex items-center justify-between">
+                    <h2 class="sr-only">Thông tin sản phẩm</h2>
+                    <p class="text-2xl font-bold text-gray-900" x-text="(currentPrice).toLocaleString('vi-VN') + '₫'"></p>
+                    <span class="text-xs text-gray-400">Đã bán: @Model.SalesCount</span>
+                </div>
+
+                <div class="mt-6">
+                    <h3 class="sr-only">Mô tả</h3>
+                    <div class="text-base text-gray-700 space-y-4">
+                        @Html.Raw(Model.Description?.Replace("\n", "<br/>") ?? "Chưa có mô tả cho sản phẩm này.")
+                    </div>
+                </div>
+
+                <form action="/Product/Buy" method="POST" class="mt-8">
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <input type="hidden" name="variantId" :value="selectedVariant?.id" />
+
+                    <!-- Color Picker -->
+                    <div>
+                        <h3 class="text-sm font-medium text-gray-900 tracking-widest uppercase mb-4">Màu sắc: <span x-text="selectedColor" class="text-brand"></span></h3>
+                        <div class="flex items-center space-x-3">
+                            <template x-for='color in @Json.Serialize(colors)'>
+                                <label class="relative -m-0.5 flex cursor-pointer items-center justify-center rounded-full p-0.5 focus:outline-none ring-brand">
+                                    <input type="radio" name="color-choice" :value="color" x-model="selectedColor" class="sr-only">
+                                    <span aria-hidden="true" 
+                                          :class="selectedColor === color ? 'border-brand ring-1 ring-brand' : 'border-gray-300'"
+                                          class="h-8 w-8 rounded-full border bg-white flex items-center justify-center text-[10px] uppercase font-bold text-gray-600 transition-all hover:border-brand"
+                                          x-text="color.substring(0, 2)"></span>
+                                </label>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- Size Picker -->
+                    <div class="mt-8">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-medium text-gray-900 tracking-widest uppercase">Kích cỡ: <span x-text="selectedSize" class="text-brand"></span></h3>
+                            <a href="javascript:void(0)" @@click="showSizeGuide = true" class="text-xs font-medium text-brand hover:text-accent transition-colors underline">Bảng size</a>
+                        </div>
+                        <div class="mt-4 grid grid-cols-4 gap-4 sm:grid-cols-8 lg:grid-cols-4">
+                            <template x-for='size in @Json.Serialize(sizes)'>
+                                <label class="group relative flex items-center justify-center border py-3 px-4 text-sm font-medium uppercase hover:bg-gray-50 focus:outline-none sm:flex-1 cursor-pointer transition-colors"
+                                       :class="selectedSize === size ? 'border-brand bg-brand text-white hover:bg-brand' : 'border-gray-200 text-gray-900 bg-white'">
+                                    <input type="radio" name="size-choice" :value="size" x-model="selectedSize" class="sr-only">
+                                    <span x-text="size"></span>
+                                </label>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- Quantity -->
+                    <div class="mt-8 flex items-center space-x-4">
+                        <div class="flex items-center border border-gray-300">
+                            <button type="button" @@click="quantity > 1 && quantity--" class="px-3 py-2 hover:bg-gray-100 transition-colors border-r">-</button>
+                            <input type="number" name="quantity" x-model="quantity" class="w-12 text-center text-sm border-none focus:ring-0" readonly>
+                            <button type="button" @@click="quantity++" class="px-3 py-2 hover:bg-gray-100 transition-colors border-l">+</button>
+                        </div>
+                        <div class="text-xs text-gray-400" x-show="selectedVariant">
+                            Còn lại: <span class="font-bold text-gray-700" x-text="selectedVariant ? (selectedVariant.stockQuantity || selectedVariant.StockQuantity || 0) : 0"></span>
+                        </div>
+                    </div>
+
+                    <div class="mt-10 flex space-x-4">
+                        <button type="submit" 
+                                formaction="/Product/Buy"
+                                :disabled="!selectedVariant || (selectedVariant.stockQuantity || selectedVariant.StockQuantity || 0) <= 0"
+                                class="flex-1 flex items-center justify-center bg-brand py-4 px-8 text-sm font-bold text-white hover:bg-gray-800 transition-colors uppercase tracking-widest disabled:bg-gray-300 disabled:cursor-not-allowed">
+                            <span x-show="selectedVariant && (selectedVariant.stockQuantity || selectedVariant.StockQuantity || 0) > 0">Mua Ngay</span>
+                            <span x-show="!selectedVariant">Chọn màu/size</span>
+                            <span x-show="selectedVariant && (selectedVariant.stockQuantity || selectedVariant.StockQuantity || 0) <= 0">Hết hàng</span>
+                        </button>
+                        <button type="submit" 
+                                formaction="/Product/AddToCart"
+                                :disabled="!selectedVariant || (selectedVariant.stockQuantity || selectedVariant.StockQuantity || 0) <= 0"
+                                class="flex-1 flex items-center justify-center border-2 border-brand py-4 px-8 text-sm font-bold text-brand hover:bg-brand hover:text-white transition-colors uppercase tracking-widest disabled:border-gray-300 disabled:text-gray-300 disabled:cursor-not-allowed">
+                            Thêm vào giỏ hàng
+                        </button>
+                        <button type="button" class="flex items-center justify-center bg-gray-100 py-4 px-4 text-brand hover:bg-gray-200 transition-colors">
+                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Additional Info -->
+                <div class="mt-10 border-t border-gray-100 pt-8 divide-y divide-gray-100">
+                    <div class="py-4">
+                        <h4 class="text-sm font-semibold text-gray-900 flex items-center">
+                            <svg class="h-5 w-5 mr-2 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            Giao hàng tận nơi toàn quốc
+                        </h4>
+                    </div>
+                    <div class="py-4">
+                        <h4 class="text-sm font-semibold text-gray-900 flex items-center">
+                            <svg class="h-5 w-5 mr-2 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke-width="1.5"/></svg>
+                            Đổi trả trong vòng 7 ngày
+                        </h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Size Guide Modal -->
+    <div x-show="showSizeGuide" 
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         @@keydown.escape.window="showSizeGuide = false"
+         x-cloak>
+        <div class="relative max-w-2xl w-full bg-white rounded-2xl shadow-2xl overflow-hidden"
+             @@click.away="showSizeGuide = false">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
+                <h3 class="text-lg font-bold text-gray-900 uppercase tracking-widest">Bảng hướng dẫn chọn size</h3>
+                <button type="button" @@click="showSizeGuide = false" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+            </div>
+            <div class="p-6 max-h-[80vh] overflow-y-auto">
+                <img src="/img/chonsize.png" alt="Size Guide" class="w-full h-auto rounded-lg shadow-sm">
+            </div>
+            <div class="px-6 py-4 bg-gray-50 border-t border-gray-100 flex justify-end">
+                <button type="button" @@click="showSizeGuide = false" class="px-6 py-2 bg-brand text-white text-xs font-bold uppercase tracking-widest rounded transition-colors hover:bg-gray-800">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>

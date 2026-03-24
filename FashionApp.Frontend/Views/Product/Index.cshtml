@@ -1,0 +1,84 @@
+@model List<FashionApp.Frontend.DTOs.Admin.ProductDto>
+@{
+    var category = ViewBag.Category as string;
+    ViewData["Title"] = string.IsNullOrEmpty(category) ? "Tất cả sản phẩm" : category.ToUpper();
+    var backendUrl = ViewBag.BackendUrl as string;
+}
+
+<div class="bg-white">
+    <div class="max-w-7xl mx-auto px-4 py-16 sm:px-6 lg:px-8">
+        <div class="flex items-baseline justify-between border-b border-gray-200 pb-6">
+            <h1 class="text-4xl font-serif font-bold tracking-tight text-gray-900 uppercase">
+                @(string.IsNullOrEmpty(category) ? "Tất cả sản phẩm" : category.Replace("-", " "))
+            </h1>
+        </div>
+
+        @{
+            var allCategoriesTree = ViewBag.Categories as List<FashionApp.Frontend.DTOs.Admin.CategoryDto> ?? new List<FashionApp.Frontend.DTOs.Admin.CategoryDto>();
+            
+            // Local function to flatten hierarchy if needed
+            List<FashionApp.Frontend.DTOs.Admin.CategoryDto> Flatten(List<FashionApp.Frontend.DTOs.Admin.CategoryDto> cats)
+            {
+                var flat = new List<FashionApp.Frontend.DTOs.Admin.CategoryDto>();
+                foreach (var c in cats)
+                {
+                    flat.Add(c);
+                    if (c.SubCategories != null && c.SubCategories.Any())
+                        flat.AddRange(Flatten(c.SubCategories));
+                }
+                return flat;
+            }
+            
+            var flatCategories = Flatten(allCategoriesTree);
+        }
+
+        @if (string.IsNullOrEmpty(category))
+        {
+            var productGroups = Model.GroupBy(p => p.CategoryId).ToList();
+            
+            foreach (var group in productGroups)
+            {
+                var catId = group.Key;
+                var catName = flatCategories.FirstOrDefault(c => c.Id == catId)?.Name ?? "Sản phẩm";
+                
+                <div class="mt-16">
+                    <div class="flex items-center space-x-4 mb-8">
+                        <h2 class="text-2xl font-serif font-bold text-gray-900 uppercase tracking-widest">@catName</h2>
+                        <div class="h-px bg-gray-200 flex-1"></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-y-10 gap-x-6 sm:grid-cols-3 lg:grid-cols-4 xl:gap-x-8">
+                        @foreach (var product in group)
+                        {
+                            @await Html.PartialAsync("_ProductCard", product)
+                        }
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="mt-8 grid grid-cols-2 gap-y-10 gap-x-6 sm:grid-cols-3 lg:grid-cols-4 xl:gap-x-8">
+                @foreach (var product in Model)
+                {
+                    @await Html.PartialAsync("_ProductCard", product)
+                }
+            </div>
+        }
+
+        @if (!Model.Any())
+        {
+            <div class="text-center py-24">
+                <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                </svg>
+                <h3 class="mt-2 text-sm font-medium text-gray-900">Không tìm thấy sản phẩm nào</h3>
+                <p class="mt-1 text-sm text-gray-500">Thử tìm kiếm với danh mục khác hoặc quay lại trang chủ.</p>
+                <div class="mt-6">
+                    <a href="/" class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-brand hover:bg-gray-800">
+                        Quay lại trang chủ
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+</div>

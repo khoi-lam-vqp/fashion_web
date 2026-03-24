@@ -1,0 +1,3 @@
+﻿<Project>
+  <Import Project="../buildMultiTargeting/FashionApp.Frontend.props" />
+</Project>

@@ -1,0 +1,68 @@
+@model List<FashionApp.Frontend.DTOs.Admin.ProductDto>
+@{
+    var query = ViewBag.Query as string;
+    ViewData["Title"] = $"Kết quả tìm kiếm cho: {query}";
+    var backendUrl = ViewBag.BackendUrl as string;
+}
+
+<div class="bg-white">
+    <div class="max-w-7xl mx-auto px-4 py-16 sm:px-6 lg:px-8">
+        <div class="flex items-baseline justify-between border-b border-gray-200 pb-6">
+            <h1 class="text-4xl font-serif font-bold tracking-tight text-gray-900 uppercase">
+                Kết quả tìm kiếm cho: <span class="text-brand">"@query"</span>
+            </h1>
+
+            <div class="flex items-center">
+                <span class="text-sm text-gray-500">Tìm thấy @Model.Count sản phẩm</span>
+            </div>
+        </div>
+
+        @if (Model.Any())
+        {
+            <div class="mt-8 grid grid-cols-2 gap-y-10 gap-x-6 sm:grid-cols-3 lg:grid-cols-4 xl:gap-x-8">
+                @foreach (var product in Model)
+                {
+                    var primaryImg = product.Images.FirstOrDefault(i => i.IsPrimary) ?? product.Images.FirstOrDefault();
+                    var imgUrl = primaryImg?.ImageUrl ?? "";
+                    if (!string.IsNullOrEmpty(imgUrl) && !imgUrl.StartsWith("http")) {
+                        imgUrl = backendUrl + "/" + imgUrl.TrimStart('/');
+                    }
+
+                    <div class="group relative flex flex-col">
+                        <a href="/Product/Detail/@product.Id" class="aspect-[3/4] w-full overflow-hidden rounded-xl bg-gray-100 group-hover:opacity-90 transition-opacity focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2">
+                            <img src="@(string.IsNullOrEmpty(imgUrl) ? "https://placehold.co/600x800?text=No+Image" : imgUrl)" 
+                                 alt="@product.Name" 
+                                 class="h-full w-full object-cover object-center">
+                        </a>
+                        <div class="mt-4 flex flex-col flex-1">
+                            <h3 class="text-sm font-bold text-gray-700 uppercase tracking-tight line-clamp-1">
+                                <a href="/Product/Detail/@product.Id">@product.Name</a>
+                            </h3>
+                            <p class="mt-1 text-lg font-serif font-bold text-brand">@product.BasePrice.ToString("N0")₫</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-24">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gray-100 text-gray-400 mb-6">
+                    <svg class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900">Không tìm thấy kết quả nào phù hợp</h3>
+                <p class="mt-2 text-gray-500 max-w-sm mx-auto">Rất tiếc, chúng mình không tìm thấy sản phẩm nào khớp với từ khóa "<span class="font-bold text-brand">@query</span>". Bạn thử tìm với từ khóa khác nhé!</p>
+                <div class="mt-8 flex justify-center space-x-4">
+                    <a href="/Product" class="inline-flex items-center px-6 py-3 border border-transparent text-sm font-bold rounded-full text-white bg-brand hover:bg-gray-800 transition-all shadow-md">
+                        Xem tất cả sản phẩm
+                    </a>
+                    <a href="/" class="inline-flex items-center px-6 py-3 border border-gray-300 text-sm font-bold rounded-full text-gray-700 bg-white hover:bg-gray-50 transition-all">
+                        Quay lại trang chủ
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+</div>

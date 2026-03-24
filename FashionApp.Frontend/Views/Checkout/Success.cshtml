@@ -1,0 +1,37 @@
+@{
+    ViewData["Title"] = "Đặt hàng thành công";
+}
+
+<div class="max-w-3xl mx-auto px-4 py-20 text-center">
+    <div class="inline-flex items-center justify-center w-20 h-20 bg-green-100 rounded-full mb-8">
+        <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+        </svg>
+    </div>
+    
+    <h1 class="text-4xl font-serif font-bold text-gray-900 mb-4">Cảm ơn bạn đã đặt hàng!</h1>
+    <p class="text-lg text-gray-600 mb-8">Mã đơn hàng của bạn là: <span class="font-bold text-gray-900">#@ViewBag.OrderId</span></p>
+    
+    <div class="bg-gray-50 border border-gray-100 p-8 rounded-lg mb-10 text-left">
+        <h2 class="font-bold text-gray-900 mb-4 uppercase tracking-wider text-sm">Thông tin tiếp theo</h2>
+        <ul class="text-gray-600 space-y-3 text-sm">
+            <li class="flex items-start">
+                <span class="mr-3 text-brand">•</span>
+                <span>Chúng tôi đã nhận được thông tin đơn hàng và sẽ liên hệ xác nhận trong thời gian sớm nhất.</span>
+            </li>
+            <li class="flex items-start">
+                <span class="mr-3 text-brand">•</span>
+                <span>Một email xác nhận đã được gửi đến địa chỉ email bạn cung cấp.</span>
+            </li>
+            <li class="flex items-start">
+                <span class="mr-3 text-brand">•</span>
+                <span>Bạn có thể theo dõi trạng thái đơn hàng trong mục "Đơn hàng của tôi".</span>
+            </li>
+        </ul>
+    </div>
+    
+    <div class="flex flex-col sm:flex-row justify-center gap-4">
+        <a href="/" class="px-8 py-4 bg-brand text-white font-bold uppercase tracking-widest text-xs hover:bg-gray-800 transition-colors">Tiếp tục mua sắm</a>
+        <a href="/Profile/OrderDetail/@ViewBag.OrderId" class="px-8 py-4 border border-gray-300 text-gray-700 font-bold uppercase tracking-widest text-xs hover:bg-gray-50 transition-colors">Xem đơn hàng</a>
+    </div>
+</div>

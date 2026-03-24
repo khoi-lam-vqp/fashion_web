@@ -1,0 +1,84 @@
+@model List<FashionApp.Frontend.DTOs.Admin.CategoryDto>
+@{
+    bool isSidebar = ViewBag.IsSidebar ?? false;
+}
+
+@if (isSidebar)
+{
+    <nav class="flex flex-col space-y-2 mt-4" x-data="{ openSub: null }">
+        <a href="/#new-arrivals" class="flex items-center px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 hover:text-brand rounded-xl transition-all uppercase tracking-wider">
+            SẢN PHẨM MỚI
+        </a>
+        <a href="/#best-sellers" class="flex items-center px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 hover:text-brand rounded-xl transition-all uppercase tracking-wider">
+            SẢN PHẨM BÁN CHẠY
+        </a>
+        
+        @foreach (var category in Model)
+        {
+            <div class="flex flex-col" @@mouseenter="openSub = '@category.Slug'" @@mouseleave="openSub = null">
+                <div class="flex items-center justify-between px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand rounded-xl transition-all uppercase tracking-wider cursor-pointer"
+                     @@click="openSub === '@category.Slug' ? openSub = null : openSub = '@category.Slug'">
+                    <a href="/Product?category=@category.Slug" class="flex-1" @@click.stop>@category.Name</a>
+                    @if (category.SubCategories != null && category.SubCategories.Any())
+                    {
+                        <svg class="h-4 w-4 transition-transform duration-200" :class="openSub === '@category.Slug' ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    }
+                </div>
+                
+                @if (category.SubCategories != null && category.SubCategories.Any())
+                {
+                    <div x-show="openSub === '@category.Slug'" x-collapse class="pl-8 space-y-1 mb-2">
+                        @foreach (var sub in category.SubCategories)
+                        {
+                            <a href="/Product?category=@sub.Slug" class="block py-2.5 text-xs text-slate-500 hover:text-brand transition-colors">
+                                @sub.Name
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </nav>
+}
+else
+{
+    <nav class="hidden md:flex space-x-8 h-full items-center" x-data="{ openMenu: null }">
+        <a href="/#new-arrivals" class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent hover:border-brand text-xs font-bold tracking-widest transition-all duration-200 h-full uppercase text-slate-600">SẢN PHẨM MỚI</a>
+        <a href="/#best-sellers" class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent hover:border-brand text-xs font-bold tracking-widest transition-all duration-200 h-full uppercase text-slate-600">SẢN PHẨM BÁN CHẠY</a>
+        
+        @foreach (var category in Model.Take(3))
+        {
+            if (category.SubCategories != null && category.SubCategories.Any())
+            {
+                <div class="relative h-full flex items-center" x-on:mouseenter="openMenu = '@category.Slug'" x-on:mouseleave="openMenu = null">
+                    <button class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent hover:border-brand text-xs font-bold tracking-widest transition-all duration-200 uppercase cursor-pointer h-full text-slate-600">
+                        @category.Name
+                        <svg class="ml-1 h-3 w-3 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+                    </button>
+                    
+                    <div x-show="openMenu === '@category.Slug'" 
+                         x-transition:enter="transition ease-out duration-150" 
+                         x-transition:enter-start="transform opacity-0 translate-y-2" 
+                         x-transition:enter-end="transform opacity-100 translate-y-0" 
+                         x-transition:leave="transition ease-in duration-100" 
+                         x-transition:leave-start="transform opacity-100 translate-y-0" 
+                         x-transition:leave-end="transform opacity-0 translate-y-2" 
+                         class="absolute top-20 left-1/2 -translate-x-1/2 w-56 rounded-xl shadow-2xl bg-white ring-1 ring-black ring-opacity-5 z-50 overflow-hidden" style="display: none;" x-cloak>
+                        <div class="py-3 px-2 bg-white" role="menu">
+                            @foreach (var sub in category.SubCategories)
+                            {
+                                <a href="/Product?category=@sub.Slug" class="block px-4 py-2.5 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-brand rounded-lg transition-all">@sub.Name</a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <a href="/Product?category=@category.Slug" class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent hover:border-brand text-xs font-bold tracking-widest transition-all duration-200 h-full uppercase text-slate-600">@category.Name</a>
+            }
+        }
+    </nav>
+}

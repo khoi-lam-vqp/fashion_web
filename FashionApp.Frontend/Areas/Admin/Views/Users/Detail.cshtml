@@ -1,0 +1,130 @@
+@model FashionApp.Frontend.DTOs.Admin.UserDto
+@using FashionApp.Frontend.DTOs.Admin
+@{
+    ViewData["Title"] = "Chi tiết khách hàng - " + Model.FullName;
+    var orders = ViewBag.Orders as List<OrderDto> ?? new List<OrderDto>();
+}
+
+<div class="mb-6 flex items-center justify-between">
+    <div class="flex items-center space-x-4">
+        <a href="/Admin/Users" class="p-2 bg-white border border-slate-200 rounded-lg text-slate-400 hover:text-slate-600 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+        </a>
+        <h2 class="text-2xl font-bold text-slate-800 tracking-tight">Chi tiết Khách hàng</h2>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- User Basic Info -->
+    <div class="lg:col-span-1 space-y-6">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 overflow-hidden">
+            <div class="flex flex-col items-center text-center">
+                <div class="w-24 h-24 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 text-3xl font-bold mb-4 border-4 border-indigo-50">
+                    @(string.IsNullOrEmpty(Model.FullName) ? "U" : Model.FullName.Substring(0, 1).ToUpper())
+                </div>
+                <h3 class="text-xl font-bold text-slate-900">@Model.FullName</h3>
+                <p class="text-sm text-slate-500 mb-4">@Model.Email</p>
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 uppercase tracking-tighter">
+                    Hoạt động
+                </span>
+            </div>
+            
+            <div class="mt-8 space-y-4 pt-6 border-t border-slate-50">
+                <div>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Số điện thoại</p>
+                    <p class="text-sm font-bold text-slate-700">@(string.IsNullOrEmpty(Model.Phone) ? "Chưa cập nhật" : Model.Phone)</p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Địa chỉ</p>
+                    <p class="text-sm font-bold text-slate-700 leading-relaxed">@(string.IsNullOrEmpty(Model.Address) ? "Chưa cập nhật" : Model.Address)</p>
+                </div>
+            </div>
+
+            <div class="mt-8 flex space-x-2">
+                <a href="/Admin/Users/Edit/@Model.Id" class="flex-1 text-center py-2.5 bg-indigo-600 text-white rounded-lg text-sm font-bold hover:bg-indigo-700 transition-all shadow-sm shadow-indigo-100">Chỉnh sửa</a>
+            </div>
+        </div>
+
+        <div class="bg-indigo-900 rounded-xl p-6 text-white shadow-lg shadow-indigo-100">
+            <p class="text-xs font-bold text-indigo-300 uppercase tracking-widest mb-1">Tổng chi tiêu</p>
+            <h4 class="text-3xl font-serif font-black">@orders.Where(o => o.Status.ToLower() == "delivered").Sum(o => o.TotalPrice).ToString("N0")₫</h4>
+            <div class="mt-4 flex items-center text-xs text-indigo-300">
+                <span class="bg-white/10 px-2 py-0.5 rounded mr-2">@orders.Count(o => o.Status.ToLower() == "delivered") Đơn thành công</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Purchase History -->
+    <div class="lg:col-span-2">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="text-sm font-bold text-slate-800">Lịch sử mua hàng</h3>
+                <span class="text-xs text-slate-500">Tổng cộng @orders.Count đơn</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="bg-slate-50/50 border-b border-slate-100">
+                            <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Đơn hàng</th>
+                            <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Ngày đặt</th>
+                            <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Thanh toán</th>
+                            <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest text-right">Tổng tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-50">
+                        @foreach (var order in orders)
+                        {
+                            <tr class="hover:bg-slate-50/50 transition-colors">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center space-x-3">
+                                        <a href="/Admin/Orders/Detail/@order.Id" class="font-bold text-indigo-600 hover:underline">#@order.Id</a>
+                                        @{
+                                            var badgeClass = order.Status.ToLower() switch {
+                                                "pending" => "bg-amber-50 text-amber-600",
+                                                "shipping" => "bg-blue-50 text-blue-600",
+                                                "delivered" => "bg-green-50 text-green-600",
+                                                "cancelled" => "bg-red-50 text-red-600",
+                                                _ => "bg-slate-50 text-slate-600"
+                                            };
+                                            var statusText = order.Status.ToLower() switch {
+                                                "pending" => "Chờ",
+                                                "shipping" => "Giao",
+                                                "delivered" => "Xong",
+                                                "cancelled" => "Hủy",
+                                                _ => order.Status
+                                            };
+                                        }
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase @badgeClass">@statusText</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-xs text-slate-500">@order.CreatedAt.ToString("dd/MM/yyyy")</td>
+                                <td class="px-6 py-4">
+                                    <div class="flex flex-col">
+                                        <div class="flex items-center space-x-1">
+                                            @if(order.Payment?.PaymentMethod.ToLower() == "vnpay") {
+                                                <img src="/img/vnpaylogo.webp" alt="VNPay" class="h-3 object-contain" />
+                                            }
+                                            <span class="text-xs font-bold text-slate-700">@(order.Payment?.PaymentMethod ?? "COD")</span>
+                                        </div>
+                                        @if(order.Payment?.Status.ToLower() == "success") {
+                                            <span class="text-[9px] text-green-600 font-bold uppercase">Đã thanh toán</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-right">
+                                    <span class="font-bold text-slate-900">@order.TotalPrice.ToString("N0")₫</span>
+                                </td>
+                            </tr>
+                        }
+                        @if (!orders.Any())
+                        {
+                            <tr>
+                                <td colspan="4" class="px-6 py-12 text-center text-slate-400 italic text-sm">Chưa có đơn hàng nào.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

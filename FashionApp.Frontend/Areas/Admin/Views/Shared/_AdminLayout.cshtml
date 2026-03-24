@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Elegance Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'], serif: ['Playfair Display', 'serif'] },
+                    colors: { brand: '#0F172A', accent: '#E11D48' }
+                }
+            }
+        }
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 h-screen overflow-hidden flex antialiased" x-data="{ sidebarOpen: true }">
+
+    <!-- Sidebar -->
+    <aside class="bg-brand text-slate-300 flex flex-col transition-all duration-300" 
+           :class="sidebarOpen ? 'w-64' : 'w-20'">
+        <div class="h-16 flex items-center justify-center border-b border-white/10">
+            <h2 class="font-serif font-bold tracking-wider text-white" x-show="sidebarOpen" style="font-size: 1.35rem">Elegance<span class="text-accent">.</span></h2>
+            <h2 class="font-serif font-bold text-2xl text-white" x-show="!sidebarOpen">E<span class="text-accent">.</span></h2>
+        </div>
+        
+        <nav class="flex-1 overflow-y-auto py-4 space-y-1 px-3">
+            <a href="/Admin/Dashboard" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-white/10 hover:text-white transition-colors group">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                <span class="font-medium text-sm" x-show="sidebarOpen">Tổng Quan</span>
+            </a>
+            
+            <p class="px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider mt-6 mb-2" x-show="sidebarOpen">Quản lý</p>
+            
+            <a href="/Admin/Orders" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white transition-colors group">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                <span class="font-medium text-sm" x-show="sidebarOpen">Đơn hàng</span>
+            </a>
+            <a href="/Admin/Products" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white transition-colors group">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+                <span class="font-medium text-sm" x-show="sidebarOpen">Sản phẩm</span>
+            </a>
+            <a href="/Admin/Categories" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white transition-colors group">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg>
+                <span class="font-medium text-sm" x-show="sidebarOpen">Danh mục</span>
+            </a>
+            <a href="/Admin/Users" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white transition-colors group">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5V4H2v16h5m10 0v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4m10 0H7"></path></svg>
+                <span class="font-medium text-sm" x-show="sidebarOpen">Khách hàng</span>
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-white/10">
+            <form asp-area="" asp-controller="Auth" asp-action="Logout" method="post" class="w-full">
+                <button type="submit" class="flex items-center justify-center space-x-2 w-full px-4 py-2 bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white rounded-lg transition-colors text-sm font-medium">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                    <span x-show="sidebarOpen">Đăng xuất</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col min-w-0">
+        <!-- Top Navbar -->
+        <header class="bg-white border-b border-slate-200 h-16 flex items-center justify-between px-6 z-10 shadow-sm">
+            <div class="flex items-center space-x-4">
+                <button x-on:click="sidebarOpen = !sidebarOpen" class="text-slate-500 hover:text-brand focus:outline-none bg-slate-100 p-2 rounded hover:bg-slate-200 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path></svg>
+                </button>
+                <h1 class="text-xl font-bold text-slate-800 tracking-tight hidden sm:block">@ViewData["Title"]</h1>
+            </div>
+            <div class="flex items-center space-x-5">
+                <a href="/" target="_blank" class="text-sm font-medium text-slate-500 hover:text-brand transition-colors hidden sm:block">Xem mặt tiền Website &nearr;</a>
+                <div class="h-8 w-px bg-slate-200 hidden sm:block"></div>
+                <div class="flex items-center space-x-3 cursor-pointer group">
+                    <div class="text-right hidden sm:block">
+                        <p class="text-sm font-bold text-slate-800 group-hover:text-brand">@User.Identity?.Name</p>
+                        <p class="text-xs font-medium text-slate-500">Administrator</p>
+                    </div>
+                    <img class="h-9 w-9 rounded-full object-cover border-2 border-slate-200 group-hover:border-brand transition-colors" src="https://ui-avatars.com/api/?name=Admin&background=0F172A&color=fff&bold=true" alt="Admin avatar">
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="flex-1 overflow-y-auto p-6 md:p-8">
+            @RenderBody()
+            <p class="text-sm font-medium text-slate-400 text-center pb-4 mt-8">&copy; @DateTime.Now.Year Elegance Fashion. Admin System.</p>
+        </main>
+    </div>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

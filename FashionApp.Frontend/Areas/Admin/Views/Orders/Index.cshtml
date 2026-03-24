@@ -1,0 +1,190 @@
+@model List<FashionApp.Frontend.DTOs.Admin.OrderDto>
+@{
+    ViewData["Title"] = "Quản lý Đơn hàng";
+    Layout = "_AdminLayout";
+}
+
+<div class="space-y-6">
+    <!-- Header with Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+            <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <div>
+                <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Chờ xác nhận</p>
+                <h3 class="text-2xl font-bold text-slate-900">@Model.Count(o => o.Status.ToLower() == "pending")</h3>
+            </div>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+            <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <div>
+                <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Đang giao</p>
+                <h3 class="text-2xl font-bold text-slate-900">@Model.Count(o => o.Status.ToLower() == "shipping")</h3>
+            </div>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+            <div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <div>
+                <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Thành công</p>
+                <h3 class="text-2xl font-bold text-slate-900">@Model.Count(o => o.Status.ToLower() == "delivered")</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Table Card -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden min-h-[500px] flex flex-col">
+        <!-- Toolbar -->
+        <div class="px-8 py-5 border-b border-slate-100 flex flex-wrap justify-between items-center bg-slate-50/30 gap-4">
+            <div class="relative w-full sm:w-80">
+                <input type="text" placeholder="Tìm mã đơn, tên, số điện thoại..." class="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand focus:border-brand transition-all outline-none">
+                <svg class="w-4 h-4 absolute left-3.5 top-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+            <div class="flex items-center space-x-3">
+                <button class="flex items-center space-x-2 px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+                    <span>Lọc đơn</span>
+                </button>
+                <div class="h-6 w-px bg-slate-200"></div>
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Hiển thị @Model.Count kết quả</p>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="flex-1 overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-50/50 border-b border-slate-100 italic">
+                        <th class="px-6 py-4 font-bold text-xs uppercase text-slate-500 tracking-wider w-20">ID</th>
+                        <th class="px-6 py-4 font-bold text-xs uppercase text-slate-500 tracking-wider w-40">Liên hệ</th>
+                        <th class="px-6 py-4 font-bold text-xs uppercase text-slate-500 tracking-wider w-44">Tổng tiền</th>
+                        <th class="px-6 py-4 font-bold text-xs uppercase text-slate-500 tracking-wider w-44">Trạng thái</th>
+                        <th class="px-6 py-4 font-bold text-xs uppercase text-slate-500 tracking-wider text-right">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-sm">
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var order in Model.OrderByDescending(o => o.CreatedAt))
+                        {
+                            <tr class="hover:bg-slate-50/80 transition-colors">
+                                <td class="px-6 py-4 text-slate-500 font-medium">
+                                    #@order.Id
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex flex-col">
+                                        <span class="font-bold text-slate-900 whitespace-nowrap">@order.ShippingPhone</span>
+                                        @if(order.Payment?.PaymentMethod.ToLower() == "vnpay") {
+                                            <div class="flex items-center mt-1 space-x-1.5">
+                                                <img src="/img/vnpaylogo.webp" alt="VNPay" class="h-3 object-contain" />
+                                                <span class="text-[10px] font-bold text-indigo-600 uppercase whitespace-nowrap">Đã thanh toán</span>
+                                            </div>
+                                        }
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="font-bold text-slate-900">@order.TotalPrice.ToString("N0") ₫</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    @{
+                                        var statusText = order.Status.ToLower() switch {
+                                            "pending" => "Chờ duyệt",
+                                            "shipping" => "Đang giao",
+                                            "delivered" => "Thành công",
+                                            "cancelled" => "Đã hủy",
+                                            _ => order.Status
+                                        };
+                                        var badgeClass = order.Status.ToLower() switch {
+                                            "pending" => "bg-amber-100 text-amber-700",
+                                            "shipping" => "bg-blue-100 text-blue-700",
+                                            "delivered" => "bg-green-100 text-green-800",
+                                            "cancelled" => "bg-red-100 text-red-700",
+                                            _ => "bg-slate-100 text-slate-700"
+                                        };
+                                    }
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium @badgeClass">
+                                        @statusText
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 text-right">
+                                    <div class="flex items-center justify-end space-x-2">
+                                        <a href="/Admin/Orders/Detail/@order.Id" class="text-slate-600 hover:text-slate-900 font-medium px-3 py-1 bg-slate-50 rounded hover:bg-slate-100 text-xs transition-colors">Chi tiết</a>
+                                        
+                                        @if(order.Status.ToLower() == "pending") {
+                                            <button onclick="updateStatus(@order.Id, 'shipping')" class="text-indigo-600 hover:text-indigo-900 font-medium px-3 py-1 bg-indigo-50 rounded hover:bg-indigo-100 text-xs transition-colors">
+                                                Duyệt đơn
+                                            </button>
+                                        }
+                                        @if(order.Status.ToLower() == "shipping") {
+                                            <button onclick="updateStatus(@order.Id, 'delivered')" class="text-green-600 hover:text-green-900 font-medium px-3 py-1 bg-green-50 rounded hover:bg-green-100 text-xs transition-colors">
+                                                Hoàn tất
+                                            </button>
+                                        }
+                                        @if(order.Status.ToLower() != "cancelled" && order.Status.ToLower() != "delivered") {
+                                            <button onclick="updateStatus(@order.Id, 'cancelled')" class="text-red-500 hover:text-red-700 font-medium px-3 py-1 bg-red-50 rounded hover:bg-red-100 text-xs transition-colors">
+                                                Hủy đơn
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="px-8 py-20 text-center">
+                                <div class="flex flex-col items-center">
+                                    <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center text-slate-300 mb-4">
+                                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                                    </div>
+                                    <p class="text-sm font-bold text-slate-400">Chưa có đơn hàng nào trong hệ thống</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Footer -->
+        <div class="px-8 py-4 border-t border-slate-100 flex justify-between items-center bg-slate-50/30">
+            <p class="text-xs font-bold text-slate-400 tracking-wider">Hệ thống quản lý đơn hàng v2.0</p>
+            <div class="flex items-center space-x-2">
+                <button class="p-2 text-slate-400 hover:text-slate-600 disabled:opacity-30" disabled>&lsaquo;</button>
+                <span class="text-xs font-bold text-slate-700">Trang 1 / 1</span>
+                <button class="p-2 text-slate-400 hover:text-slate-600 disabled:opacity-30" disabled>&rsaquo;</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        async function updateStatus(id, newStatus) {
+            let msg = "Bạn có chắc chắn muốn thay đổi trạng thái đơn hàng này?";
+            if(newStatus === 'shipping') msg = "Xác nhận duyệt đơn và bắt đầu giao hàng?";
+            if(newStatus === 'cancelled') msg = "Bạn có chắc chắn muốn HUỶ đơn hàng này?";
+            
+            if(!confirm(msg)) return;
+            
+            try {
+                const response = await fetch(`/Admin/Orders/UpdateStatus?id=${id}&status=${newStatus}`, {
+                    method: 'POST'
+                });
+                const result = await response.json();
+                if(result.success) {
+                    location.reload();
+                } else {
+                    alert("Cập nhật thất bại. Vui lòng thử lại.");
+                }
+            } catch (err) {
+                alert("Lỗi kết nối server.");
+            }
+        }
+    </script>
+}
